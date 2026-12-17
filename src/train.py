@@ -44,7 +44,10 @@ def fetch_training_dataframe() -> tuple[pd.DataFrame, pd.Series, float]:
 def prepare_features(df: pd.DataFrame, expected_columns: list[str] | None = None) -> pd.DataFrame:
     X = df.copy()
     for col in X.columns:
-        X[col] = pd.to_numeric(X[col], errors="ignore")
+        try:
+            X[col] = pd.to_numeric(X[col])
+        except (ValueError, TypeError):
+            pass
 
     non_numeric_cols = X.select_dtypes(exclude=["number", "bool"]).columns.tolist()
     for col in non_numeric_cols:
